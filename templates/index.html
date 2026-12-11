@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <title>EduMind AI</title>
+  <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><rect width='100' height='100' rx='22' fill='%231B2340'/><text x='50%25' y='56%25' dominant-baseline='middle' text-anchor='middle' fill='%23FCEBC7' font-family='monospace' font-size='48' font-weight='bold'>EM</text></svg>">
+  <link rel="stylesheet" href="{{ url_for('static', filename='style.css', v='5') }}">
+</head>
+<body>
+  <header class="topbar">
+    <div class="topbar__inner">
+      <button class="brand brand--btn" id="brandHome" type="button" aria-label="Go to EduMind AI home">
+        <span class="brand__mark">EM</span>
+        <span class="brand__text">
+          <span class="brand__name">EduMind <em>AI</em></span>
+          <span class="brand__tagline">Your AI-powered study companion</span>
+        </span>
+      </button>
+      <button class="topbar__home" id="homeBtn" type="button" hidden>← Home</button>
+    </div>
+  </header>
+
+  <main class="page">
+    <section class="hero" id="hero">
+      <p class="hero__eyebrow">Five tools. One desk.</p>
+      <h1 class="hero__title">Study smarter <span class="hl">with AI</span></h1>
+      <p class="hero__subtitle">Upload one study PDF or TXT once to power every tool below, or open any module to paste notes manually.</p>
+
+      <div class="upload-deck" id="uploadDeck">
+        <div class="upload-deck__head">
+          <div>
+            <p class="upload-deck__eyebrow">Single Upload • Use Everywhere</p>
+            <h2 class="upload-deck__title">Upload your study material</h2>
+            <p class="upload-deck__desc">PDF or TXT up to 10 MB. Once uploaded, Summarize, Explain, Improve, Quiz, and Ask My Notes all work directly from it.</p>
+          </div>
+          <div class="upload-deck__controls" id="homeUploadControls">
+            <label class="upload-pick" for="homeStudyFile">
+              <input id="homeStudyFile" class="sr-only" type="file" accept=".pdf,.txt">
+              <span class="upload-pick__btn">Choose File</span>
+              <span class="upload-pick__name" id="homeFileName">No file chosen</span>
+            </label>
+            <button id="homeUploadBtn" class="btn btn--primary" type="button">Upload &amp; Unlock</button>
+          </div>
+        </div>
+
+        <div class="upload-active" id="activeDocBar" hidden>
+          <div class="upload-active__info">
+            <span class="upload-active__dot" aria-hidden="true"></span>
+            <span id="activeDocText"></span>
+          </div>
+          <div class="upload-active__actions">
+            <button id="replaceDocBtn" class="btn btn--small" type="button">Replace File</button>
+            <button id="clearDocBtn" class="btn btn--ghost btn--compact" type="button">Clear</button>
+          </div>
+        </div>
+
+        <p class="field-error upload-deck__error" id="homeUploadError" hidden></p>
+      </div>
+
+      <div class="mode-grid" id="modeGrid">
+        <button class="mode-card" data-mode="summarize" data-title="Summarize Notes" data-icon="📝" data-desc="Turn long notes or your uploaded PDF into a clean, structured summary.">
+          <span class="mode-card__index">01</span>
+          <span class="mode-card__icon">📝</span>
+          <span class="mode-card__title">Summarize Notes</span>
+          <span class="mode-card__desc">Turn long notes into a clean, structured summary.</span>
+          <span class="mode-card__badge">Ready from uploaded file</span>
+        </button>
+
+        <button class="mode-card" data-mode="explain" data-title="Explain Concept" data-icon="💡" data-desc="Get a plain-language walkthrough grounded in your study material.">
+          <span class="mode-card__index">02</span>
+          <span class="mode-card__icon">💡</span>
+          <span class="mode-card__title">Explain Concept</span>
+          <span class="mode-card__desc">Get a plain-language walkthrough of any topic.</span>
+          <span class="mode-card__badge">Ready from uploaded file</span>
+        </button>
+
+        <button class="mode-card" data-mode="improve" data-title="Improve Answer" data-icon="✍️" data-desc="Sharpen a written answer using your uploaded notes as reference.">
+          <span class="mode-card__index">03</span>
+          <span class="mode-card__icon">✍️</span>
+          <span class="mode-card__title">Improve Answer</span>
+          <span class="mode-card__desc">Sharpen a written answer before you submit it.</span>
+          <span class="mode-card__badge">Checked against uploaded file</span>
+        </button>
+
+        <button class="mode-card" data-mode="quiz" data-title="Generate Quiz" data-icon="❓" data-desc="Turn your study notes or uploaded PDF into an interactive quiz.">
+          <span class="mode-card__index">04</span>
+          <span class="mode-card__icon">❓</span>
+          <span class="mode-card__title">Generate Quiz</span>
+          <span class="mode-card__desc">Practice with a custom quiz from your notes.</span>
+          <span class="mode-card__badge">Ready from uploaded file</span>
+        </button>
+
+        <button class="mode-card" data-mode="rag" data-title="Ask My Notes" data-icon="📚" data-desc="Ask questions grounded in your uploaded PDF or TXT file.">
+          <span class="mode-card__index">05</span>
+          <span class="mode-card__icon">📚</span>
+          <span class="mode-card__title">Ask My Notes</span>
+          <span class="mode-card__desc">Get page-cited answers from your uploads.</span>
+          <span class="mode-card__badge">Ready from uploaded file</span>
+        </button>
+      </div>
+    </section>
+
+    <section class="workspace" id="workspace" hidden>
+      <div class="workspace__card">
+        <button class="workspace__back" id="backBtn" type="button">← Back</button>
+        <div class="workspace__head">
+          <span class="workspace__icon" id="wsIcon">📝</span>
+          <div>
+            <h2 class="workspace__title" id="wsTitle"></h2>
+            <p class="workspace__desc" id="wsDesc"></p>
+          </div>
+        </div>
+
+        <div class="source-banner" id="docSourceBanner" hidden>
+          <div class="source-banner__info">
+            <span class="source-banner__tag" id="docSourceTag">Using Uploaded File</span>
+            <span id="docSourceName"></span>
+          </div>
+          <button id="sourceToggleBtn" class="btn btn--small" type="button">Use manual text instead</button>
+        </div>
+
+        <div id="standardPanel">
+          <label class="field-label" id="standardLabel" for="contentInput">Your content</label>
+          <textarea id="contentInput" class="content-input" rows="10" maxlength="6000"></textarea>
+          <div class="field-meta">
+            <span id="inputError" class="field-error"></span>
+            <span id="charCount" class="char-count">0 / 6000</span>
+          </div>
+          <div class="workspace__actions">
+            <button id="clearBtn" class="btn btn--ghost" type="button">Clear</button>
+            <button id="generateBtn" class="btn btn--primary" type="button">Generate</button>
+          </div>
+        </div>
+
+        <div id="quizPanel" hidden>
+          <label class="field-label" id="quizLabel" for="quizContent">Study notes</label>
+          <textarea id="quizContent" class="content-input" rows="8" maxlength="6000"></textarea>
+          <div class="quiz-controls">
+            <label>Questions
+              <select id="quizCount">
+                <option>5</option>
+                <option>10</option>
+                <option>15</option>
+              </select>
+            </label>
+            <label>Difficulty
+              <select id="quizDifficulty">
+                <option value="easy">Easy</option>
+                <option value="medium" selected>Medium</option>
+                <option value="hard">Hard</option>
+              </select>
+            </label>
+          </div>
+          <div class="workspace__actions">
+            <button id="newQuizBtn" class="btn btn--ghost" type="button">Clear</button>
+            <button id="quizBtn" class="btn btn--primary" type="button">Generate Quiz</button>
+          </div>
+        </div>
+
+        <div id="ragPanel" hidden>
+          <label class="field-label" for="studyFile">Study file (PDF or TXT, max 10 MB)</label>
+          <input id="studyFile" class="file-input" type="file" accept=".pdf,.txt">
+          <div class="workspace__actions">
+            <button id="uploadBtn" class="btn btn--primary" type="button">Upload Notes</button>
+          </div>
+          <p id="uploadStatus" class="upload-status"></p>
+          <label class="field-label" for="ragQuestion">Your question</label>
+          <textarea id="ragQuestion" class="content-input" rows="4" maxlength="1500"></textarea>
+          <div class="workspace__actions">
+            <button id="askBtn" class="btn btn--primary" type="button">Ask Question</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="workspace__card result-card" id="resultCard" hidden>
+        <div class="result-card__head">
+          <h3>AI Response</h3>
+          <button id="copyBtn" class="btn btn--small" type="button">Copy Response</button>
+        </div>
+        <div id="resultContent" class="result-content"></div>
+      </div>
+
+      <div class="workspace__card result-card" id="quizCard" hidden>
+        <div class="result-card__head">
+          <h3>Your Quiz</h3>
+          <button id="generateNewQuizBtn" class="btn btn--small" type="button">Generate New Quiz</button>
+        </div>
+        <form id="quizForm"></form>
+        <button id="submitQuizBtn" class="btn btn--primary" type="button">Submit Quiz</button>
+        <div id="quizScore" class="quiz-score" hidden></div>
+      </div>
+
+      <div class="workspace__card result-card" id="ragResultCard" hidden>
+        <h3>Answer from your notes</h3>
+        <div id="ragAnswer" class="result-content"></div>
+        <div id="ragSources" class="sources"></div>
+      </div>
+
+      <div class="workspace__card error-card" id="errorCard" hidden>
+        <p id="errorText"></p>
+      </div>
+    </section>
+  </main>
+
+  <script src="{{ url_for('static', filename='script.js', v='5') }}"></script>
+</body>
+</html>

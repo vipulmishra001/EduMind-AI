@@ -1,0 +1,7 @@
+Flask==3.0.3
+streamlit
+google-genai
+python-dotenv==1.0.1
+PyMuPDF
+faiss-cpu
+numpy
